@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+/* ── Custom Theme Config ── */
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  /* Brand Colors */
+  --color-brand-orange: #FF4500;
+  --color-brand-blue: #1E90FF;
+  --color-zinc-950: #09090B;
+  --color-zinc-900: #121216;
+  --color-zinc-800: #27272A;
+
+  /* Custom Animations */
+  --animate-fadeSlideIn: fadeSlideIn 0.3s ease-out forwards;
+  --animate-fadeSlideDown: fadeSlideDown 0.15s ease-out forwards;
+  --animate-terminal-cursor: terminal-cursor 1s step-end infinite;
+}
+
+/* ── Global Styles ── */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-zinc-950);
+  color: #F8FAFC;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Industrial Grid Overlay ── */
+.industrial-grid {
+  background-image: linear-gradient(to right, rgba(39, 39, 42, 0.2) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(39, 39, 42, 0.2) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── Glassmorphism Variations ── */
+.glass-panel {
+  background: rgba(18, 18, 22, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(39, 39, 42, 0.5);
+}
+
+/* ── Keyframes ── */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes terminal-cursor {
+  0%, 100% { border-color: transparent; }
+  50% { border-color: var(--color-brand-orange); }
+}
+
+/* Hide scrollbar for clean UI but keep functionality */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-zinc-800);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Typography Helpers */
+.font-mono-tech {
+  font-family: var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+/* Utility for 3D perspective in Hero */
+.perspective-1000 {
+  perspective: 1000px;
+}

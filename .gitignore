@@ -1,0 +1,17 @@
+# Local environment and tool artifacts
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+backend/__pycache__/
+backend/**/*.py[cod]
+backend/.pytest_cache/
+backend/chroma_db/
+backend/.env
+frontend/.env
+.vscode/
+__pycache__/
+*.log
+
+# Test/temporary files
+*.sqlite3
+*.db
