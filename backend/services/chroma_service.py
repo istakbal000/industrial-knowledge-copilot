@@ -29,6 +29,30 @@ class ChromaService:
             where={"equipment_tags": {"$contains": equipment_id}},
             include=["documents", "metadatas"]
         )
+        
+        # Fallback: scan all stored metadata for a substring match if $contains didn't match
+        if not results.get("documents"):
+            all_data = self.collection.get(include=["documents", "metadatas"])
+            docs = all_data.get("documents", [])
+            metas = all_data.get("metadatas", [])
+            ids = all_data.get("ids", [])
+            
+            filtered_docs = []
+            filtered_metas = []
+            filtered_ids = []
+            
+            for d, m, i in zip(docs, metas, ids):
+                if equipment_id.lower() in m.get("equipment_tags", "").lower():
+                    filtered_docs.append(d)
+                    filtered_metas.append(m)
+                    filtered_ids.append(i)
+                    
+            results = {
+                "ids": filtered_ids,
+                "documents": filtered_docs,
+                "metadatas": filtered_metas
+            }
+            
         return results
 
     def get_all_metadata(self) -> dict:

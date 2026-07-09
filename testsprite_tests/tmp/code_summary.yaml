@@ -1,0 +1,100 @@
+version: "2"
+type: backend
+tech_stack:
+  - Python
+  - FastAPI
+  - ChromaDB
+  - Groq API
+  - sentence-transformers
+  - NetworkX
+  - Pyvis
+  - unstructured
+features:
+  - name: Health Check API
+    description: Root endpoint confirming the API is running
+    files:
+      - backend/main.py
+    endpoints:
+      - method: GET
+        path: /
+        description: Returns welcome message for the Industrial Knowledge Copilot API
+        auth_required: false
+        response_schema:
+          "200": "{ message: string }"
+  - name: Document Ingestion API
+    description: Upload and process industrial documents into ChromaDB with entity extraction
+    files:
+      - backend/routers/ingest.py
+      - backend/services/chroma_service.py
+      - backend/services/groq_service.py
+      - backend/services/embedding_service.py
+    endpoints:
+      - method: POST
+        path: /ingest/
+        description: Upload a file, extract text, chunk, embed, and store in ChromaDB
+        auth_required: false
+        request_schema:
+          body:
+            file: multipart/form-data file upload
+        response_schema:
+          "200": "{ message, filename, chunks_processed, entities_extracted }"
+          "400": No file uploaded
+          "500": Processing error
+  - name: Query Engine API
+    description: Natural language Q&A against ingested documents using RAG
+    files:
+      - backend/routers/query.py
+    endpoints:
+      - method: POST
+        path: /query/
+        description: Ask a question and receive an AI-generated answer with source citations
+        auth_required: false
+        request_schema:
+          body:
+            question: string
+            top_k: number
+        response_schema:
+          "200": "{ answer, sources }"
+          "400": Empty question
+          "500": Server error
+  - name: Knowledge Graph API
+    description: Build and return knowledge graphs for equipment entities
+    files:
+      - backend/routers/graph.py
+    endpoints:
+      - method: GET
+        path: /graph/{equipment_id}
+        description: Return JSON nodes and edges for the knowledge graph of an equipment ID
+        auth_required: false
+        response_schema:
+          "200": "{ nodes, edges, equipment_id }"
+          "500": Server error
+      - method: GET
+        path: /graph/{equipment_id}/html
+        description: Return interactive Pyvis HTML visualization of the knowledge graph
+        auth_required: false
+        response_schema:
+          "200": HTML page
+          "500": Server error
+  - name: Compliance Check API
+    description: Analyze equipment documentation for regulatory compliance gaps
+    files:
+      - backend/routers/compliance.py
+    endpoints:
+      - method: POST
+        path: /compliance/{equipment_id}
+        description: Run compliance gap analysis for a given equipment ID
+        auth_required: false
+        response_schema:
+          "200": "{ equipment_id, gaps, summary }"
+          "500": Server error
+known_limitations:
+  - issue: Groq API key required for entity extraction, Q&A, and compliance checks
+    location: backend/services/groq_service.py
+    impact: LLM-dependent endpoints fail without valid GROQ_API_KEY
+  - issue: No authentication on any endpoints
+    location: backend/main.py
+    impact: All endpoints are publicly accessible
+  - issue: entities_extracted returns a dict of entities, not an integer count
+    location: backend/routers/ingest.py
+    impact: Test contract mismatch if tests expect numeric count

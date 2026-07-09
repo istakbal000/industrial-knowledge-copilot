@@ -21,17 +21,7 @@ async def check_compliance(equipment_id: str):
         documents = results.get("documents", [])
         metadatas = results.get("metadatas", [])
 
-        # Fallback: case-insensitive substring scan if $contains didn't match
-        if not documents:
-            full_data = chroma_service.collection.get(include=["documents", "metadatas"])
-            all_docs = full_data.get("documents", [])
-            all_metas = full_data.get("metadatas", [])
-            documents = []
-            metadatas = []
-            for doc, meta in zip(all_docs, all_metas):
-                if equipment_id.lower() in meta.get("equipment_tags", "").lower():
-                    documents.append(doc)
-                    metadatas.append(meta)
+
 
         if not documents:
             return {

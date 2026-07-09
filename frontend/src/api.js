@@ -40,7 +40,20 @@ async function apiFetch(path, options = {}) {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(text || `HTTP ${res.status}`);
+    // FastAPI returns errors as {"detail": "..."}; extract it for a clean message
+    try {
+      const json = JSON.parse(text);
+      throw new Error(
+        typeof json.detail === "string"
+          ? json.detail
+          : JSON.stringify(json.detail) || `HTTP ${res.status}`
+      );
+    } catch (parseErr) {
+      if (parseErr instanceof SyntaxError) {
+        throw new Error(text || `HTTP ${res.status}`);
+      }
+      throw parseErr;
+    }
   }
 
   return res.json();
@@ -89,7 +102,22 @@ export async function ingestFile(file) {
     window.location.hash = "#login";
     throw new Error("Session expired.");
   }
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) {
+    const text = await res.text();
+    try {
+      const json = JSON.parse(text);
+      throw new Error(
+        typeof json.detail === "string"
+          ? json.detail
+          : JSON.stringify(json.detail) || `HTTP ${res.status}`
+      );
+    } catch (parseErr) {
+      if (parseErr instanceof SyntaxError) {
+        throw new Error(text || `HTTP ${res.status}`);
+      }
+      throw parseErr;
+    }
+  }
   return res.json();
 }
 

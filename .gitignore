@@ -15,3 +15,5 @@ __pycache__/
 # Test/temporary files
 *.sqlite3
 *.db
+
+testsprite_tests\tmp\config.json

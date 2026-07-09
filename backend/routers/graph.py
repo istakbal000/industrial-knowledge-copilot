@@ -21,13 +21,7 @@ def _collect_metadata_for_equipment(equipment_id: str) -> list[dict]:
     metadatas = results.get("metadatas", [])
 
     if not metadatas:
-        # Fallback: scan all stored metadata for a substring match
-        all_results = chroma_service.get_all_metadata()
-        all_metadatas = all_results.get("metadatas", [])
-        metadatas = [
-            m for m in all_metadatas
-            if equipment_id.lower() in m.get("equipment_tags", "").lower()
-        ]
+        return []
 
     return metadatas
 
@@ -68,21 +62,9 @@ def _build_networkx_graph(equipment_id: str, metadatas: list[dict]) -> nx.Graph:
     documents = all_results.get("documents", [])
     all_metas = all_results.get("metadatas", [])
 
-    # If the $contains filter didn't work, fall back
+    # All data should now be retrieved correctly by get_by_equipment
     if not documents:
-        all_data = chroma_service.get_all_metadata()
-        full_data = chroma_service.collection.get(include=["documents", "metadatas"])
-        documents = full_data.get("documents", [])
-        all_metas = full_data.get("metadatas", [])
-        # Filter to only those mentioning equipment
-        filtered_docs = []
-        filtered_metas = []
-        for doc, meta in zip(documents, all_metas):
-            if equipment_id.lower() in meta.get("equipment_tags", "").lower():
-                filtered_docs.append(doc)
-                filtered_metas.append(meta)
-        documents = filtered_docs
-        all_metas = filtered_metas
+        return G
 
     # Group text chunks by filename for entity extraction
     for doc_text, meta in zip(documents, all_metas):

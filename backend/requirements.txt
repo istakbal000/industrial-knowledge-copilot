@@ -6,9 +6,11 @@ chromadb
 httpx
 groq
 sentence-transformers
-unstructured
-pdf2image
+pillow
+python-docx
 openpyxl
+xlrd
+pandas
 pytesseract
 reportlab
 networkx
@@ -16,3 +18,4 @@ pyvis
 python-jose[cryptography]
 passlib[bcrypt]
 bcrypt
+PyMuPDF
